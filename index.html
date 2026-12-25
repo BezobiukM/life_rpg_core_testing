@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Журнал бета-тесту LifeRPG</title>
+<meta name="description" content="Щоденна форма для 14-денного бета-тесту застосунку LifeRPG Core.">
+<style>
+html{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  /* Layout: один вузький стовпець, вкладки зверху, великі чіпи для тапів. */
+  --bg:#F5F7F8; --surface:#FFFFFF; --fg:#0F1B2D; --muted:#566677; --line:#D5DDE4;
+  --accent:#087A55; --on-accent:#FFFFFF; --soft:#E1F2EA; --warn:#8A5A00; --warn-soft:#FBF0D9;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F172A; --surface:#1E293B; --fg:#E8EEF5; --muted:#9AA9BB; --line:#334155;
+  --accent:#34D399; --on-accent:#06281D; --soft:#173A30; --warn:#F2B84B; --warn-soft:#3A2E12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F172A; --surface:#1E293B; --fg:#E8EEF5; --muted:#9AA9BB; --line:#334155;
+  --accent:#34D399; --on-accent:#06281D; --soft:#173A30; --warn:#F2B84B; --warn-soft:#3A2E12; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.45;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-family:var(--font-head);font-size:1.6rem;line-height:1.15;margin:0 0 4px;text-wrap:balance}
+h2{font-family:var(--font-head);font-size:1.1rem;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{flex:1 0 auto;min-height:44px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:600 .95rem var(--font-body);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.dbtn{flex:0 0 auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 .95rem var(--font-body);cursor:pointer;font-variant-numeric:tabular-nums}
+.dbtn.done{background:var(--soft);border-color:var(--accent)}
+.dbtn[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.q{margin:0 0 16px}
+.q:last-child{margin-bottom:0}
+.lbl{display:block;font-weight:600;margin-bottom:8px}
+.hint{color:var(--muted);font-size:.9rem;margin:-4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 .95rem var(--font-body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+textarea,input[type=date]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font:600 1rem var(--font-body);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scen{border-top:1px solid var(--line);padding:14px 0}
+.scen:first-of-type{border-top:0;padding-top:0}
+.scen .when{font:600 .8rem var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.scen.today .when{color:var(--accent)}
+.scen p{margin:4px 0}
+.exp{color:var(--muted);font-size:.92rem}
+.note{background:var(--warn-soft);color:var(--fg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;font-size:.92rem;margin-bottom:14px}
+#status{color:var(--muted);font-size:.85rem;min-height:1.2em;margin-top:8px}
+#fallback{margin-top:12px}
+#fallback[hidden]{display:none}
+.out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;min-height:260px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Журнал бета-тесту LifeRPG</h1>
+  <p class="sub">14 днів. Ввечері заповніть день: близько двох хвилин, переважно дотики. Дані зберігаються на цьому пристрої.</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="day" aria-selected="true">День</button>
+    <button class="tab" role="tab" data-t="scen" aria-selected="false">Сценарії</button>
+    <button class="tab" role="tab" data-t="fin" aria-selected="false">Підсумок</button>
+    <button class="tab" role="tab" data-t="rep" aria-selected="false">Звіт</button>
+  </div>
+  <main id="app"></main>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="fallback" hidden>
+    <p class="hint">Не вдалося скопіювати автоматично. Виділіть текст нижче й скопіюйте вручну.</p>
+    <textarea id="fbText" class="out" readonly></textarea>
+  </div>
+</div>
+
+<script>
+(function(){
+var KEY='lrpg-beta-v1';
+var S={start:null,day:1,days:{},scen:{},fin:{}};
+var tab='day';
+var CAN=typeof navigator.share==='function';
+var SLOT=['Підходить','Легко','Важко','Незрозуміло'];
+var FIELDS=[
+ {k:'done',l:'Виконано щоденних задач',o:['0','1','2','3']},
+ {k:'extra',l:'Додаткових дій',o:['0','1','2','3','4 і більше']},
+ {k:'mins',l:'Скільки часу пішло на всі задачі',o:['до 10 хв','10–20 хв','20–40 хв','40–60 хв','понад 60 хв']},
+ {k:'app',l:'Скільки зайняло відкрити застосунок і закрити задачі',o:['до 30 с','30–90 с','понад 90 с']},
+ {k:'s1',l:'Задача «Слабка ланка»',o:SLOT},
+ {k:'s2',l:'Задача «Баланс»',o:SLOT},
+ {k:'s3',l:'Задача «Мінімум дня»',o:SLOT},
+ {k:'state',l:'Який стан обирали',o:['В ресурсі','Норма','Виснаження','Не обирав(ла)']},
+ {k:'rem',l:'Нагадування',o:['Вчасно','Пізно','Не прийшло','Вимкнено']},
+ {k:'bug',l:'Збої',o:['Немає','Були']}
+];
+var SCEN=[
+ {id:1,d:2,t:'Закрити всі 3 задачі й додати 4 додаткові дії',e:'Перші 3 додаткові дають повний XP, четверта 25%'},
+ {id:2,d:3,t:'Один раз просто тапнути по картці задачі, не затискаючи',e:'Задача не виконується, з\u2019являється підказка'},
+ {id:3,d:4,t:'Нічого не робити весь день (свідомий пропуск)',e:'Наступного дня «Серію захищено», використано 1 заряд, без червоних елементів'},
+ {id:4,d:6,t:'Відкрити застосунок за 10 хвилин до зміни доби і через 5 хвилин після',e:'Після зміни доби нові задачі, стара вже не виконується'},
+ {id:5,d:7,t:'Зробити експорт JSON і зберегти файл поза телефоном',e:'Файл створено, застосунок працює'},
+ {id:6,d:8,t:'Не відкривати застосунок до вечора, потім відкрити',e:'Задачі на місці, віджет показує актуальний стан'},
+ {id:7,d:9,t:'Приховати одну вправу в слабкому атрибуті, перевірити Benchmark',e:'Вправи немає в списку Benchmark'},
+ {id:8,d:10,t:'Перезавантажити телефон',e:'Нагадування й віджет працюють, дублів немає'},
+ {id:9,d:12,t:'Цілий день у режимі польоту',e:'Застосунок працює так само'},
+ {id:10,d:14,t:'Зробити фінальний експорт, потім імпортувати цей файл',e:'Стан після імпорту збігається з тим, що було'}
+];
+var FIN=[
+ {k:'q1',l:'Цикл закриття задач був коротшим за 90 секунд?',o:['Так','Іноді','Ні']},
+ {k:'q2',l:'Задачі були зрозумілі без довідки?',o:['Так','Частково','Ні']},
+ {k:'q3',l:'Чи відчувався прогрес?',o:['Так','Трохи','Ні']},
+ {k:'q4',l:'Чи хотілося відкривати застосунок?',o:['Хотілося','Нейтрально','Відбував(ла)']},
+ {k:'q6',l:'Чи користувалися б ще 14 днів?',o:['Так','Можливо','Ні']}
+];
+function $(id){return document.getElementById(id)}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object')for(var k in S)if(k in o)S[k]=o[k]}}catch(e){}}
+var timer;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('status').textContent='Збережено на цьому пристрої'}catch(e){$('status').textContent='Не вдалося зберегти на пристрої, скопіюйте звіт'}
+ clearTimeout(timer);timer=setTimeout(function(){$('status').textContent=''},2500)}
+function initDay(){
+ if(!S.start){S.start=today();var dd=1;S.day=dd}
+ else{var diff=Math.round((parse(today())-parse(S.start))/86400000)+1;S.day=Math.max(1,Math.min(14,diff))}
+}
+function dayDate(n){var d=parse(S.start);d.setDate(d.getDate()+n-1);return d.toLocaleDateString('uk-UA',{day:'numeric',month:'short'})}
+function D(n){if(!S.days[n])S.days[n]={};return S.days[n]}
+function complete(n){var d=S.days[n];return !!d&&(d.skip||(d.done!=null&&d.mins!=null&&d.app!=null))}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function chips(scope,k,opts,val){
+ return '<div class="chips" role="group" data-s="'+scope+'" data-k="'+k+'">'+opts.map(function(o){
+  return '<button type="button" class="chip" aria-pressed="'+(val===o)+'" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div>';
+}
+function renderDay(){
+ var n=S.day,d=D(n),h='';
+ h+='<div class="days" id="days">';
+ for(var i=1;i<=14;i++)h+='<button type="button" class="dbtn'+(complete(i)?' done':'')+'" data-day="'+i+'"'+(i===n?' aria-current="true"':'')+' aria-label="День '+i+(complete(i)?', заповнено':'')+'">'+i+'</button>';
+ h+='</div><div class="card"><h2>День '+n+' · '+esc(dayDate(n))+'</h2>';
+ h+='<div class="q"><div class="chips" role="group" data-s="day" data-k="skip"><button type="button" class="chip" aria-pressed="'+(!!d.skip)+'" data-v="1">Свідомо пропущений день (без задач)</button></div></div>';
+ if(!d.skip){
+  FIELDS.forEach(function(f){h+='<div class="q"><span class="lbl">'+esc(f.l)+'</span>'+chips('day',f.k,f.o,d[f.k])+'</div>';
+   if(f.k==='bug'&&d.bug==='Були')h+='<div class="q"><label class="lbl" for="bugtext">Що сталося і як відтворити</label><textarea id="bugtext" data-ta="bugtext">'+esc(d.bugtext||'')+'</textarea></div>'});
+  h+='<div class="q"><label class="lbl" for="note">Нотатка (необов\u2019язково)</label><p class="hint">Дивна, нудна чи небезпечна задача, незрозуміле слово, ідея.</p><textarea id="note" data-ta="note">'+esc(d.note||'')+'</textarea></div>';
+ }else{
+  h+='<div class="q"><label class="lbl" for="note">Нотатка (необов\u2019язково)</label><textarea id="note" data-ta="note">'+esc(d.note||'')+'</textarea></div>';
+ }
+ h+='<div class="row"><button type="button" class="btn" id="copyDay">Скопіювати цей день</button>'+(CAN?'<button type="button" class="btn ghost" id="shareDay">Надіслати</button>':'')+'</div></div>';
+ h+='<div class="card"><label class="lbl" for="startDate">Перший день тесту</label><input type="date" id="startDate" value="'+esc(S.start)+'"></div>';
+ $('app').innerHTML=h;
+}
+function renderScen(){
+ var h='<div class="card"><h2>Сценарії для перевірки</h2><p class="hint">Пройдіть їх у вказаний день і відмітьте результат.</p>';
+ SCEN.forEach(function(s){
+  var r=S.scen[s.id]||{};
+  h+='<div class="scen'+(S.day===s.d?' today':'')+'"><div class="when">День '+s.d+(S.day===s.d?' · сьогодні':'')+'</div><p>'+esc(s.t)+'</p><p class="exp">Очікується: '+esc(s.e)+'</p>'
+   +chips('scen',String(s.id),['Як очікувалось','Інакше'],r.r);
+  if(r.r==='Інакше')h+='<div class="q" style="margin-top:10px"><label class="lbl" for="sn'+s.id+'">Що було замість цього</label><textarea id="sn'+s.id+'" data-ta="sn'+s.id+'">'+esc(r.note||'')+'</textarea></div>';
+  h+='</div>'});
+ h+='</div>';
+ $('app').innerHTML=h;
+}
+function renderFin(){
+ var f=S.fin,h='<div class="card"><h2>Підсумок після 14 днів</h2>';
+ FIN.forEach(function(q){h+='<div class="q"><span class="lbl">'+esc(q.l)+'</span>'+chips('fin',q.k,q.o,f[q.k])+'</div>'});
+ h+='<div class="q"><label class="lbl" for="finAnn">Три речі, які найбільше дратували</label><textarea id="finAnn" data-ta="finAnn">'+esc(f.finAnn||'')+'</textarea></div>';
+ h+='<div class="q"><label class="lbl" for="finLike">Три речі, які сподобались</label><textarea id="finLike" data-ta="finLike">'+esc(f.finLike||'')+'</textarea></div></div>';
+ $('app').innerHTML=h;
+}
+function dayText(n){
+ var d=S.days[n];if(!d)return '';
+ var t='День '+n+' ('+dayDate(n)+')\n';
+ if(d.skip){t+='Свідомо пропущений день\n'}
+ else{
+  t+='Виконано: '+(d.done!=null?d.done:'—')+' з 3, додатково: '+(d.extra!=null?d.extra:'—')+'\n';
+  t+='Час на задачі: '+(d.mins||'—')+'; на застосунок: '+(d.app||'—')+'\n';
+  t+='Слабка ланка: '+(d.s1||'—')+'; Баланс: '+(d.s2||'—')+'; Мінімум: '+(d.s3||'—')+'\n';
+  t+='Стан: '+(d.state||'—')+'; Нагадування: '+(d.rem||'—')+'\n';
+  t+='Збої: '+(d.bug||'—')+(d.bug==='Були'&&d.bugtext?' — '+d.bugtext:'')+'\n';
+ }
+ if(d.note)t+='Нотатка: '+d.note+'\n';
+ return t;
+}
+function fullReport(){
+ var t='LifeRPG, бета-тест. Старт '+S.start+'\n\n';
+ for(var i=1;i<=14;i++){var x=dayText(i);if(x)t+=x+'\n'}
+ var sc='';SCEN.forEach(function(s){var r=S.scen[s.id];if(r&&r.r)sc+='Сценарій '+s.id+' (день '+s.d+'): '+r.r+(r.r==='Інакше'&&r.note?' — '+r.note:'')+'\n'});
+ if(sc)t+='СЦЕНАРІЇ\n'+sc+'\n';
+ var f=S.fin,fs='';FIN.forEach(function(q){if(f[q.k])fs+=q.l+' '+f[q.k]+'\n'});
+ if(f.finAnn)fs+='Дратувало: '+f.finAnn+'\n';if(f.finLike)fs+='Сподобалось: '+f.finLike+'\n';
+ if(fs)t+='ПІДСУМОК\n'+fs;
+ return t.trim();
+}
+function renderRep(){
+ var done=0;for(var i=1;i<=14;i++)if(complete(i))done++;
+ var h='<div class="note">Заповнено днів: '+done+' з 14. Дані лежать лише в цьому браузері: наприкінці скопіюйте звіт і надішліть.</div>'
+  +'<div class="card"><h2>Звіт</h2><textarea id="repText" class="out" readonly></textarea>'
+  +'<div class="row" style="margin-top:12px"><button type="button" class="btn" id="copyAll">Скопіювати весь звіт</button>'+(CAN?'<button type="button" class="btn ghost" id="shareAll">Надіслати</button>':'')+'</div></div>';
+ $('app').innerHTML=h;$('repText').value=fullReport();
+}
+function render(){
+ $('fallback').hidden=true;
+ if(tab==='day')renderDay();else if(tab==='scen')renderScen();else if(tab==='fin')renderFin();else renderRep();
+ Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){b.setAttribute('aria-selected',String(b.dataset.t===tab))});
+}
+function shareText(t){
+ navigator.share({title:'LifeRPG, бета-тест',text:t}).catch(function(err){if(!err||err.name!=='AbortError')copyText(t)});
+}
+function copyText(t){
+ function fb(){$('fbText').value=t;$('fallback').hidden=false;$('fbText').focus();$('fbText').select()}
+ try{navigator.clipboard.writeText(t).then(function(){$('fallback').hidden=true;$('status').textContent='Скопійовано';setTimeout(function(){$('status').textContent=''},2500)},fb)}catch(e){fb()}
+}
+document.addEventListener('click',function(e){
+ var el=e.target.closest('button');if(!el)return;
+ if(el.classList.contains('tab')){tab=el.dataset.t;render();return}
+ if(el.classList.contains('dbtn')){S.day=+el.dataset.day;save();render();return}
+ if(el.id==='copyDay'){copyText(dayText(S.day)||'День '+S.day+': порожньо');return}
+ if(el.id==='copyAll'){copyText(fullReport());return}
+ if(el.id==='shareDay'){shareText(dayText(S.day)||'День '+S.day+': порожньо');return}
+ if(el.id==='shareAll'){shareText(fullReport());return}
+ if(el.classList.contains('chip')){
+  var g=el.parentNode,s=g.dataset.s,k=g.dataset.k,v=el.dataset.v;
+  if(s==='day'){
+   var d=D(S.day);
+   if(k==='skip'){d.skip=!d.skip;save();render();return}
+   d[k]=(d[k]===v)?null:v;
+   Array.prototype.forEach.call(g.children,function(c){c.setAttribute('aria-pressed',String(d[k]===c.dataset.v))});
+   save();
+   if(k==='bug'){renderDay();return}
+   var db=document.querySelector('.dbtn[data-day="'+S.day+'"]');if(db)db.classList.toggle('done',complete(S.day));
+  }else if(s==='scen'){
+   var r=S.scen[k]||(S.scen[k]={});r.r=(r.r===v)?null:v;save();renderScen();
+  }else if(s==='fin'){
+   S.fin[k]=(S.fin[k]===v)?null:v;
+   Array.prototype.forEach.call(g.children,function(c){c.setAttribute('aria-pressed',String(S.fin[k]===c.dataset.v))});
+   save();
+  }
+ }
+});
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.id==='startDate'){if(t.value){S.start=t.value;var diff=Math.round((parse(today())-parse(S.start))/86400000)+1;S.day=Math.max(1,Math.min(14,diff));save();render()}return}
+ var k=t.dataset&&t.dataset.ta;if(!k)return;
+ if(tab==='day'){D(S.day)[k]=t.value}
+ else if(tab==='scen'){var id=k.slice(2);(S.scen[id]||(S.scen[id]={})).note=t.value}
+ else if(tab==='fin'){S.fin[k]=t.value}
+ save();
+});
+load();initDay();save();render();
+})();
+</script>
+</body>
+</html>
